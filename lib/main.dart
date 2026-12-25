@@ -39,11 +39,12 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   late final AnimationController _pulseCtrl;
   late final AnimationController _rotateCtrl;
 
-  final List<Map<String, String>> _moods = [
-    {'title': 'Моя волна', 'sub': 'Бесконечный поток под твой вкус'},
-    {'title': 'Бодрый поток', 'sub': 'Энергичные треки для движения'},
-    {'title': 'Ночной вайб', 'sub': 'Атмосферный звук для вечера'},
-    {'title': 'Любимое', 'sub': 'Твои главные треки вперемешку'},
+  final List<String> _moods = ['Моя волна', 'Бодрый поток', 'Ночной вайб', 'Любимое'];
+  final List<Map<String, dynamic>> _navItems = [
+    {'icon': Icons.auto_awesome, 'label': 'Главная'},
+    {'icon': Icons.music_note_rounded, 'label': 'Музыка'},
+    {'icon': Icons.menu_book_rounded, 'label': 'Книги'},
+    {'icon': Icons.favorite_rounded, 'label': 'Коллекция'},
   ];
 
   @override
@@ -71,50 +72,33 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final mood = _moods[_moodIndex];
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(12)),
-              child: Icon(Icons.auto_awesome, size: 20, color: scheme.onPrimaryContainer),
-            ),
-            const SizedBox(width: 10),
-            Text('YandexMusic You', style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-          ],
-        ),
-        actions: [
-          IconButton.filledTonal(onPressed: () {}, icon: const Icon(Icons.search_rounded)),
-          const SizedBox(width: 12),
-        ],
-      ),
       body: SafeArea(
         child: Column(
           children: [
-            const Spacer(),
+            const Spacer(flex: 1),
+
+            // 1. ФИОЛЕТОВАЯ СФЕРА "МОЯ ВОЛНА" + ЖЁЛТАЯ КНОПКА PLAY НА НИЖНЕМ КРАЮ
             Center(
               child: SizedBox(
-                width: 310,
-                height: 310,
+                width: 280,
+                height: 295,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
                     AnimatedBuilder(
                       animation: _pulseCtrl,
                       builder: (_, __) => Transform.scale(
-                        scale: _isPlaying ? 1.0 + (_pulseCtrl.value * 0.14) : 0.96,
+                        scale: _isPlaying ? 1.0 + (_pulseCtrl.value * 0.12) : 0.96,
                         child: Container(
-                          width: 265,
-                          height: 265,
+                          width: 260,
+                          height: 260,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             gradient: RadialGradient(
                               colors: [
-                                const Color(0xFFA820FF).withOpacity(_isPlaying ? 0.45 : 0.2),
+                                const Color(0xFFA820FF).withOpacity(_isPlaying ? 0.5 : 0.25),
                                 const Color(0xFFA820FF).withOpacity(0.0),
                               ],
                             ),
@@ -129,8 +113,8 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                         child: Transform.scale(
                           scale: _isPlaying ? 1.0 + (_pulseCtrl.value * 0.05) : 1.0,
                           child: Container(
-                            width: 235,
-                            height: 235,
+                            width: 245,
+                            height: 245,
                             decoration: const BoxDecoration(
                               shape: BoxShape.circle,
                               gradient: SweepGradient(
@@ -142,94 +126,152 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                       ),
                     ),
                     Container(
-                      width: 235,
-                      height: 235,
+                      width: 245,
+                      height: 245,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: RadialGradient(colors: [Colors.black.withOpacity(0.15), Colors.black.withOpacity(0.45)]),
+                        gradient: RadialGradient(colors: [Colors.black.withOpacity(0.1), Colors.black.withOpacity(0.35)]),
                       ),
                     ),
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(mood['title']!, style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, color: Colors.white)),
-                        const SizedBox(height: 6),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 36),
-                          child: Text(mood['sub']!, textAlign: TextAlign.center, maxLines: 2, style: textTheme.bodySmall?.copyWith(color: Colors.white.withOpacity(0.85))),
-                        ),
-                        const SizedBox(height: 18),
-                        FilledButton.icon(
+                    Positioned(
+                      top: 88,
+                      child: Text(
+                        _moods[_moodIndex],
+                        style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, color: Colors.white),
+                      ),
+                    ),
+                    Positioned(
+                      bottom: 4,
+                      child: SizedBox(
+                        width: 68,
+                        height: 68,
+                        child: FloatingActionButton(
                           onPressed: () => setState(() => _isPlaying = !_isPlaying),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xFFFFD600),
-                            foregroundColor: Colors.black,
-                            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                          ),
-                          icon: Icon(_isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 26),
-                          label: Text(_isPlaying ? 'Пауза' : 'Слушать', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                          backgroundColor: const Color(0xFFFFD600),
+                          foregroundColor: Colors.black,
+                          elevation: 4,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                          child: Icon(_isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 38),
                         ),
-                      ],
+                      ),
                     ),
                   ],
                 ),
               ),
             ),
-            const Spacer(),
-            FilledButton.tonal(
-              onPressed: _shakeWave,
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CustomPaint(size: const Size(26, 22), painter: WaveArrowPainter(color: scheme.primary)),
-                  const SizedBox(width: 12),
-                  Text('Встряхнуть Мою волну', style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: scheme.onSecondaryContainer)),
-                ],
+
+            const Spacer(flex: 1),
+
+            // 2. ВОЛНИСТАЯ СТРЕЛКА И "ВСТРЯХНУТЬ МОЮ ВОЛНУ" КАК НА МАКЕТЕ
+            GestureDetector(
+              onTap: _shakeWave,
+              behavior: HitTestBehavior.opaque,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CustomPaint(size: const Size(44, 34), painter: WaveArrowPainter()),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Встряхнуть\nМою волну',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Color(0xFFFFD600), fontSize: 16, fontWeight: FontWeight.w700, height: 1.2),
+                    ),
+                  ],
+                ),
               ),
             ),
-            const Spacer(),
+
+            const Spacer(flex: 1),
+
+            // 3. КАСТОМНАЯ ПАНЕЛЬ КАК НА РИСУНКЕ: ШИРОКАЯ ПИЛЮЛЯ + 3 ОТДЕЛЬНЫХ КВАДРАТА
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
+              child: Row(
+                children: List.generate(_navItems.length, (index) {
+                  final isSelected = _selectedIndex == index;
+                  final item = _navItems[index];
+
+                  if (isSelected) {
+                    return Expanded(
+                      child: GestureDetector(
+                        onTap: () => setState(() => _selectedIndex = index),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 250),
+                          height: 60,
+                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          decoration: BoxDecoration(
+                            color: scheme.secondaryContainer,
+                            borderRadius: BorderRadius.circular(22),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(item['icon'], color: scheme.onSecondaryContainer, size: 24),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  item['label'],
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: scheme.onSecondaryContainer,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+
+                  return GestureDetector(
+                    onTap: () => setState(() => _selectedIndex = index),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 250),
+                      width: 60,
+                      height: 60,
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      decoration: BoxDecoration(
+                        color: scheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Icon(item['icon'], color: scheme.onSurfaceVariant, size: 24),
+                    ),
+                  );
+                }),
+              ),
+            ),
           ],
         ),
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (i) => setState(() => _selectedIndex = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome), label: 'Главная'),
-          NavigationDestination(icon: Icon(Icons.music_note_outlined), selectedIcon: Icon(Icons.music_note), label: 'Музыка'),
-          NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Книги'),
-          NavigationDestination(icon: Icon(Icons.favorite_outline), selectedIcon: Icon(Icons.favorite), label: 'Коллекция'),
-        ],
       ),
     );
   }
 }
 
 class WaveArrowPainter extends CustomPainter {
-  final Color color;
-  WaveArrowPainter({required this.color});
-
   @override
   void paint(Canvas canvas, Size size) {
     final p = Paint()
-      ..color = color
-      ..strokeWidth = 2.6
+      ..color = const Color(0xFFFFD600)
+      ..strokeWidth = 3.2
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
+
     final path = Path()
-      ..moveTo(size.width * 0.15, size.height * 0.85)
-      ..quadraticBezierTo(size.width * 0.15, size.height * 0.45, size.width * 0.42, size.height * 0.55)
-      ..quadraticBezierTo(size.width * 0.62, size.height * 0.65, size.width * 0.58, size.height * 0.3)
-      ..lineTo(size.width * 0.85, size.height * 0.2)
-      ..moveTo(size.width * 0.68, size.height * 0.1)
-      ..lineTo(size.width * 0.86, size.height * 0.19)
-      ..lineTo(size.width * 0.78, size.height * 0.38);
+      ..moveTo(size.width * 0.2, size.height * 0.85)
+      ..quadraticBezierTo(size.width * 0.15, size.height * 0.45, size.width * 0.4, size.height * 0.55)
+      ..quadraticBezierTo(size.width * 0.6, size.height * 0.65, size.width * 0.55, size.height * 0.3)
+      ..lineTo(size.width * 0.8, size.height * 0.2)
+      ..moveTo(size.width * 0.65, size.height * 0.12)
+      ..lineTo(size.width * 0.82, size.height * 0.19)
+      ..lineTo(size.width * 0.75, size.height * 0.36);
+
     canvas.drawPath(path, p);
   }
 
