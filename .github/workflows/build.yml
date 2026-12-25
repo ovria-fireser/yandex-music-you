@@ -1,0 +1,40 @@
+name: Build YandexMusic You APK
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Create Android Project & Inject Code
+        run: |
+          flutter create --org com.artem.yandexmusicyou --project-name yandex_music_you temp_app
+          cp -r temp_app/android .
+          cp temp_app/pubspec.yaml .
+          rm -rf temp_app
+          flutter pub get
+
+      - name: Build APK
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: YandexMusic-You-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
